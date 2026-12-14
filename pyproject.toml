@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shotlint-ai"
+version = "0.1.0"
+description = "Lint AI video-generation prompts and storyboards before you spend a generation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "cuijinshui-hub" }]
+keywords = ["ai-video", "prompt", "linter", "storyboard", "video-generation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.scripts]
+shotlint = "shotlint_ai.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/cuijinshui-hub/shotlint-ai"
+Issues = "https://github.com/cuijinshui-hub/shotlint-ai/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
