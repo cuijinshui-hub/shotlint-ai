@@ -16,7 +16,7 @@ AI 视频生成又慢又按次计费。多数翻车不是模型的错，毛病�
 
 ## What it checks / 查什么
 
-17 deterministic rules (`shotlint rules` for the full list), including:
+18 deterministic rules (`shotlint rules` for the full list), including:
 
 - **Timing math** — declared duration vs segment sum, gaps, overlaps,
   segments longer than a model's single-generation limit (default 10s)
@@ -28,7 +28,9 @@ AI 视频生成又慢又按次计费。多数翻车不是模型的错，毛病�
 - **Action logic** — a prop discarded before it is introduced; too many
   actions packed into too few seconds
 - **Reference-image risks** — screenshots, watermarks, a second person or a
-  collage mentioned as the reference (negations like 无水印 are understood)
+  collage mentioned as the reference (negations like 无水印 are understood);
+  and, with a reference attached, re-describing face/makeup/outfit in text,
+  which makes text and image fight and swaps the face (SL018)
 - **Vague adjectives** — 漂亮 / 电影感 / "cinematic" / "stunning" with no
   measurable anchor (seconds, percentages, angles)
 
@@ -54,14 +56,14 @@ shotlint check storyboard.md --lang en       # English report
 shotlint check storyboard.json --format json
 shotlint check storyboard.md --format markdown --strict --min-score 80
 cat prompt.txt | shotlint check -
-shotlint rules                               # list all 17 rules
+shotlint rules                               # list all 18 rules
 ```
 
 A storyboard is just timed lines:
 
 ```text
 总时长 10 秒，竖屏 9:16，720×1280，24fps。
-主体：参考图女孩，锁定五官、发型、服装，同一人物同一服装不变。
+主体：参考图女孩（脸交给图），同一人物全程不变。
 声音：背景音乐后期贴回，无台词。禁止项：无水印、无多余人物。
 
 0-3s：中景平视，镜头缓慢推近，她垂眼拨开额前碎发。

@@ -22,6 +22,7 @@ Disable any rule via `"disabled": ["SL006"]` in `shotlint.json`.
 | SL015 | error | 道具先扔后用，动作逻辑不成立 | Prop discarded before it is introduced |
 | SL016 | warning | 没有可解析的分段 | No parseable segments |
 | SL017 | error | 分段结束时间早于开始时间 | Segment ends before it starts |
+| SL018 | warning | 有参考图/首帧却在文字里重描五官/妆容/发型/服装/饰品（≥3 类），文字与图片打架易换脸 | Reference attached but ≥3 appearance categories re-described in text; text-image conflict swaps the face |
 
 ## Segment syntaxes understood / 支持的分段写法
 

@@ -256,6 +256,18 @@ REFERENCE_RISKS = (
     ("拼图", "collage"),
 )
 DISPOSAL_WORDS = ("扔掉", "丢弃", "倒掉", "throw away", "discard", "dispose")
+# With a reference / first frame attached, the image owns the face. Re-describing
+# appearance in text makes text and image fight, which is a known face-swap cause:
+# one anchor line, then action / camera / light only. Without a reference, the
+# full character description is still needed, so SL018 stays silent then.
+REFERENCE_ANCHORS = ("参考图", "首帧", "reference image", "first frame", "reference photo")
+APPEARANCE_CATEGORIES = (
+    ("五官", "脸型", "眼睛", "鼻子", "嘴唇", "眉毛", "facial features", "face shape", "eyes", "lips"),
+    ("妆容", "口红", "眼影", "腮红", "makeup", "lipstick", "eyeshadow"),
+    ("发型", "长发", "短发", "刘海", "发色", "hairstyle", "long hair", "bangs"),
+    ("服装", "裙子", "上衣", "外套", "穿着", "outfit", "dress", "wearing"),
+    ("耳环", "项链", "饰品", "earrings", "necklace", "jewellery", "jewelry"),
+)
 INTRO_WORDS = ("拿起", "放入", "装入", "铺上", "套上", "pick up", "put in", "place")
 
 
@@ -286,6 +298,7 @@ RULES: dict[str, tuple[str, str]] = {
     "SL015": ("道具先扔后用，动作逻辑不成立", "Prop is discarded before it is introduced"),
     "SL016": ("没有可解析的分段", "No parseable segments"),
     "SL017": ("分段结束时间早于开始时间", "Segment ends before it starts"),
+    "SL018": ("有参考图却在文字里重描五官/妆容/服装", "Reference attached but appearance re-described in text"),
 }
 
 
@@ -381,8 +394,9 @@ def lint(text: str, config: Optional[Config] = None) -> Report:
         add("SL004", "warning",
             "没有主体/角色锚点，模型不知道锁定谁的五官与服装",
             "No subject/character anchor; the model does not know whose face and outfit to lock",
-            "写明主体是谁、参考图锁什么（五官/发型/服装/饰品）",
-            "State who the subject is and what the reference locks (face/hair/outfit)")
+            "写一行锚点即可（如“主体：参考图女孩”），脸交给图，文字只管动作/镜头/光线",
+            "One anchor line is enough ('subject: the girl in the reference'); "
+            "the image owns the face, text handles action/camera/light")
     if not _contains(full, CAMERA_WORDS):
         add("SL005", "warning",
             "没有镜头语言（景别/机位/运动），构图全靠模型抽奖",
@@ -447,6 +461,18 @@ def lint(text: str, config: Optional[Config] = None) -> Report:
             "Smiling throughout reads stiff and fake",
             "默认平静，眼神移动+眨眼，偶尔短暂笑一下",
             "Default calm, moving gaze and blinks, brief smile only occasionally")
+
+    if _contains(full, REFERENCE_ANCHORS):
+        described = [cat for cat in APPEARANCE_CATEGORIES if _contains(full, cat)]
+        if len(described) >= 3:
+            add("SL018", "warning",
+                f"已附参考图/首帧，文字里又重描了 {len(described)} 类外貌（五官/妆容/发型/服装/饰品），"
+                "文字和图片打架是换脸的常见原因",
+                f"A reference/first frame is attached, yet the text re-describes "
+                f"{len(described)} appearance categories (face/makeup/hair/outfit/accessories); "
+                "text-image conflict is a known face-swap cause",
+                "删到只剩一行锚点，文字只写动作、镜头、光线和逐秒时间线",
+                "Cut it to one anchor line; write only action, camera, light and the per-second timeline")
 
     introduced = False
     for seg in segments:

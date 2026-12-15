@@ -99,6 +99,15 @@ class RuleTest(unittest.TestCase):
         report = lint("0-2s：走跑转身回头抬手挥手点头跳舞")
         self.assertIn("SL011", codes(report))
 
+    def test_reference_appearance_redescription(self):
+        detailed = "主体：参考图女孩，五官精致，妆容清透，长发披肩，穿着碎花裙子，戴珍珠耳环\n0-3s：中景，她垂眼"
+        self.assertIn("SL018", codes(lint(detailed)))
+        anchor_only = "主体：参考图女孩，同一人物全程不变\n0-3s：中景，她垂眼拨发"
+        self.assertNotIn("SL018", codes(lint(anchor_only)))
+        # No reference attached: the full character description is still needed.
+        no_reference = "主体：女孩，五官精致，妆容清透，长发披肩，穿着碎花裙子\n0-3s：中景，她垂眼"
+        self.assertNotIn("SL018", codes(lint(no_reference)))
+
     def test_report_dict_is_json_serialisable(self):
         payload = json.dumps(lint("0-3s：a").to_dict("en"), ensure_ascii=False)
         self.assertIn('"score"', payload)

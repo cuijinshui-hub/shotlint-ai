@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- SL018: with a reference image / first frame attached, warn when the text
+  re-describes three or more appearance categories (face, makeup, hair,
+  outfit, accessories) — text-image conflict is a known face-swap cause.
+  One anchor line; text handles action, camera and light. The good example
+  and the SL004 suggestion were updated to match (they previously taught
+  the re-description this rule now flags). 25 unit tests.
+
 ## 0.1.0 — 2026-12-15
 
 First public release.
